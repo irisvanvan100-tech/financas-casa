@@ -4,7 +4,7 @@
 // se mudou, avisa a página para mostrar "Nova versão do app · Atualizar".
 // Arquivos fixos (biblioteca do Supabase, ícones, fontes): usa a cópia guardada, sem esperar a internet.
 // A biblioteca do Supabase fica dentro do próprio app (supabase-2.45.4.js), sem depender de CDN.
-const C='fin-v31',
+const C='fin-v32',
   SUPA='supabase-2.45.4.js',
   A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',SUPA];
 
@@ -36,4 +36,17 @@ self.addEventListener('fetch',e=>{
   }
 
   e.respondWith(caches.match(req).then(c=>c||fetch(req).then(r=>guardar(req,r))));
+});
+
+// Avisos no celular: mostra o aviso que a função "avisos" do Supabase mandou.
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
+  e.waitUntil(self.registration.showNotification(d.title||'Finanças da Casa',{body:d.body||'',icon:'icon-192.png',tag:d.tag||undefined,data:{url:d.url||'./'}}));
+});
+// Tocar no aviso abre o app (ou traz para frente se já estiver aberto).
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{
+    const w=ws.find(x=>'focus'in x);return w?w.focus():self.clients.openWindow((e.notification.data&&e.notification.data.url)||'./');
+  }));
 });
