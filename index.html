@@ -103,12 +103,19 @@ details.lista-d{padding:0}details.lista-d>summary{padding:14px 16px;font-family:
 .e-neg{background:linear-gradient(150deg,#8E3B26,#6E2E1E)}.e-sem{background:linear-gradient(150deg,#7A5A3A,#5C4329)}
 .pp{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:.76rem;color:var(--mut)}.pp-b{flex:0 0 70px;height:6px;border-radius:999px;background:var(--bg-deep);overflow:hidden}.pp-b i{display:block;height:100%;background:var(--pri)}
 
-/* Barra de abas na lateral esquerda */
+.nav-out{display:none}
+/* Telefone: abas embaixo, as 6 cabem na largura */
+@media (max-width:699px){nav{padding-left:2px;padding-right:2px}nav button{flex:1 1 0;min-width:0;padding:8px 1px;font-size:.66rem;letter-spacing:-.01em;white-space:nowrap}}
+/* Tablet e computador: abas na lateral esquerda */
+@media (min-width:700px){
+ .mb-out{display:none}
+ nav .nav-out{display:flex;margin-top:auto}
 body.lateral{padding-left:calc(76px + env(safe-area-inset-left));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-nav{top:0;bottom:0;left:0;right:auto;width:calc(76px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--bd);padding:calc(12px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));box-shadow:2px 0 14px rgba(35,41,31,.06);overflow-y:auto}
-nav button{width:100%;flex:0 0 auto;padding:10px 0;font-size:.62rem;line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:-.01em}
-nav button svg{width:22px;height:22px}
-body.lateral .fab{left:calc(76px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
+ nav{top:0;bottom:0;left:0;right:auto;width:calc(76px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--bd);padding:calc(12px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));box-shadow:2px 0 14px rgba(35,41,31,.06);overflow-y:auto}
+ nav button{width:100%;flex:0 0 auto;padding:10px 0;font-size:.62rem;line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:-.01em}
+ nav button svg{width:22px;height:22px}
+ body.lateral .fab{left:calc(76px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
+}
 @media (min-width:900px){
  body.lateral{padding-left:200px}
  nav{width:200px;padding:20px 12px}
@@ -184,9 +191,10 @@ const dataNoMes=k=>k===hoje().slice(0,7)?hoje():k+"-01";
 function barra(){const raw=(nm(S.user.id)=="-"?(S.user.email||"").split("@")[0]:nm(S.user.id)).trim(),u=raw?raw[0].toUpperCase()+raw.slice(1):"",atual=S.mes===hoje().slice(0,7);
 $("#hdr").innerHTML=`<div class="mbar"><button class="mb-arr" data-mes="-1" aria-label="Mês anterior">‹</button><div class="mb-c"><b>${mesLongo(S.mes)}</b>${atual?`<small>Olá, ${esc(u)}</small>`:`<button class="mb-hoje" data-mes="0">voltar para ${mesCurto(hoje().slice(0,7))}</button>`}</div><button class="mb-arr" data-mes="1" aria-label="Próximo mês">›</button><button class="mb-out" id="out" aria-label="Sair do app">${ICONS.out}</button></div>`}
 function nav(){S.mes=S.mes||hoje().slice(0,7);document.body.classList.add("lateral");const h=$("#hdr");h.hidden=false;barra();
-h.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="out"){desfazer("Saindo do app…",null,()=>{limparCache();sb.auth.signOut().then(login)});return}if(b.dataset.mes!=null){S.mes=b.dataset.mes==="0"?hoje().slice(0,7):addM(S.mes,+b.dataset.mes);barra();go(S.tab||"lanc")}};
-const n=$("#nav");n.hidden=false;n.innerHTML=Object.entries(TABS).map(([k,[t]])=>`<button data-k="${k}">${ICONS[k]}<span>${t}</span></button>`).join("");
-n.onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.k)go(b.dataset.k)}}
+h.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="out"){sair();return}if(b.dataset.mes!=null){S.mes=b.dataset.mes==="0"?hoje().slice(0,7):addM(S.mes,+b.dataset.mes);barra();go(S.tab||"lanc")}};
+const n=$("#nav");n.hidden=false;n.innerHTML=Object.entries(TABS).map(([k,[t]])=>`<button data-k="${k}">${ICONS[k]}<span>${t}</span></button>`).join("")+`<button class="nav-out" data-out aria-label="Sair do app">${ICONS.out}<span>Sair</span></button>`;
+n.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.out!=null){sair();return}if(b.dataset.k)go(b.dataset.k)}}
+function sair(){desfazer("Saindo do app…",null,()=>{limparCache();sb.auth.signOut().then(login)})}
 function go(k){clearTimeout(S.icT);S.icT=setTimeout(atualizarIcone,800);S.tab=k;S.guardPre="";S.ultChave=null;S.f=S.cm=S.pm=S.vm=S.mes;$("#app").onclick=null;$("#app").onchange=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));scrollTo(0,0);TABS[k][1]()}
 // linha tocável: botão principal + botão ⋯
 const linha=({id,acao,ck,tit,sub,val,mais=true,extra=""})=>{const c=String(ck).split(" ");return `<div class="it${c.includes("on")?" pago":""}"><button class="it-m" data-acao="${acao}" data-id="${id}"><span class="ck ${ck}">${c.includes("on")?CK:c.includes("div")?"!":c.includes("auto")?"↻":""}</span><span class="it-t"><b>${tit}</b>${sub?`<small>${sub}</small>`:""}${extra}</span><span class="it-v num">${val}</span></button>${mais?`<button class="more" data-mais="${id}" aria-label="Mais opções">⋯</button>`:""}</div>`};
