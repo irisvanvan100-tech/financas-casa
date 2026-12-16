@@ -94,11 +94,6 @@ details.lista-d{padding:0}details.lista-d>summary{padding:14px 16px;font-family:
 .res-d{display:flex;flex-direction:column;gap:2px;font-size:.84rem;align-items:flex-end;text-align:right}
 .pbar{height:10px;border-radius:999px;background:var(--bg-deep);overflow:hidden;margin-top:12px}.pbar span{display:block;height:100%;background:var(--ok)}
 .prep{display:flex;align-items:center;gap:12px;border:1px dashed var(--snd-dk)}.prep .s{padding:10px 16px;background:var(--pri);color:var(--on);border:0}
-.lz-in{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--pri);margin-bottom:8px}.lz-in i{font-style:normal;font-size:1.4rem;color:var(--mut)}
-.lz-in input{border:0;background:none;padding:4px 0;font:700 2.6rem "Fraunces",Georgia,serif;font-variant-numeric:tabular-nums;box-shadow:none!important;border-radius:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.chips:empty{display:none}
-.chip{width:auto;margin:0;padding:9px 14px;min-height:40px;border-radius:999px;background:var(--card);color:var(--fg);border:1px solid #D6CBB8;box-shadow:none;font-weight:600;font-size:.88rem}.chip.on{border:2px solid var(--pri);background:#E3E9DF}
-.lz-d{margin-top:14px}.lz-d summary{display:flex;justify-content:space-between;gap:10px;font-family:"Plus Jakarta Sans",sans-serif;font-size:.95rem}.lz-d summary .mut{font-weight:500;text-align:right}
 .hero{background:linear-gradient(150deg,var(--pri),var(--pri-dk));color:#fff;border-radius:22px;padding:18px;margin-bottom:13px}.hero small{color:var(--snd);font-weight:600;font-size:.82rem}
 .hero-n{display:flex;align-items:baseline;gap:8px;margin-top:2px}.hero-n span{font:700 2.6rem/1.05 "Fraunces",Georgia,serif}.hero-n em{font-style:normal}
 .hero-s{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:700}
@@ -130,6 +125,17 @@ body.lateral .fab{left:calc(76px + env(safe-area-inset-left));bottom:calc(10px +
 .festa{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}.festa i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cai 1.6s ease-in forwards}
 @keyframes cai{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
 @media (prefers-reduced-motion:reduce){.festa{display:none}}
+
+@media (min-width:900px) and (hover:hover){
+ body.lateral{padding-left:76px}body.lateral .fab{left:76px}
+ nav{width:76px;padding:20px 8px;transition:width .18s ease,box-shadow .18s ease;overflow-x:hidden;z-index:9}
+ nav button{flex-direction:column;justify-content:center;gap:3px;padding:10px 0;font-size:.62rem;text-align:center}
+ nav button span{white-space:nowrap}
+ nav:hover,nav:focus-within{width:210px;box-shadow:8px 0 28px rgba(35,41,31,.14)}
+ nav:hover button,nav:focus-within button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:.92rem;text-align:left}
+ .nb{right:auto;left:42px}nav:hover .nb,nav:focus-within .nb{left:30px}
+}
+.dica{margin:0 2px 8px;font-size:.8rem}
 </style></head><body>
 <div id="msg" role="status"></div><button id="upd" hidden onclick="location.reload()">Nova versão do app · <b>Atualizar</b></button><header id="hdr" hidden></header><main id="app"></main><nav id="nav" hidden></nav>
 <script src="supabase-2.45.4.js"></script>
@@ -180,26 +186,9 @@ const menuMais=(id,itens)=>S.menu==id?`<div class="it-menu">${itens.map(([a,t,cl
 
 const novoValor=(nome,atual)=>{const v=prompt(`Novo valor de "${nome}" (R$):`,String(atual).replace(".",","));if(v===null)return null;const n=toNum(v);if(!(n>0)){toast("Valor inválido. Use, por exemplo, 210,50");return null}return n};
 /* ----- Lançar ----- */
-function vLanc(){const h=hoje();let ult={};try{ult=JSON.parse(lsGet("fin_ult_"+S.user.id))||{}}catch(_){}
-const cats=S.cat.filter(x=>x.tipo=="compra"),k0=ult.k&&cats.find(c=>c.id==ult.k)?ult.k:cats[0]?.id,c0=ult.c&&S.cart.find(c=>c.id==ult.c)?ult.c:S.cart[0]?.id;
-$("#app").innerHTML=`<div class="lz"><label class="lz-v" for="v">Valor da compra</label><div class="lz-in"><i>R$</i><input id="v" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" enterkeyhint="next"></div>
-<label for="e">Onde?</label><div id="chips" class="chips"></div><input id="e" placeholder="Ex.: Supermercado, Farmácia..." autocomplete="off" enterkeyhint="done">
-<details class="card lz-d" id="lzd"><summary><span>Detalhes</span><span id="lzres" class="mut"></span></summary>
-<div class="row"><div><label for="k">Categoria</label><select id="k">${opt(cats,k0)}</select></div><div><label for="c">Cartão</label><select id="c">${opt(S.cart,c0)}</select></div></div>
-<div class="row"><div><label for="q">Quem comprou</label><select id="q">${opt(S.perf,S.user.id)}</select></div><div><label for="d">Data</label><input id="d" type="date" value="${h}"></div></div>
-<label for="f">Vai para a fatura de</label><input id="f" type="month" value="${nextM(h.slice(0,7))}"><label for="ds">Descrição</label><input id="ds" placeholder="Opcional"><label for="o">Observação</label><input id="o" placeholder="Alguma nota para conferência?"></details></div>
-<div class="fab"><button id="sv" class="fab-w">Salvar compra</button></div>`;
-const res=()=>{$("#lzres").textContent=[cn(+$("#k").value),cardNm(+$("#c").value),nm($("#q").value),"fatura de "+mesCurto($("#f").value||nextM(h.slice(0,7)))].join(" · ");const v=toNum($("#v").value);$("#sv").textContent=v>0?"Salvar · "+R(v):"Salvar compra"};
-["#k","#c","#q","#f","#v"].forEach(s=>$(s).addEventListener("input",res));["#k","#c","#q","#f"].forEach(s=>$(s).addEventListener("change",res));res();
-$("#d").onchange=e=>{if(e.target.value){$("#f").value=nextM(e.target.value.slice(0,7));res()}};
-["#v","#e"].forEach(s=>$(s).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();s==="#v"?$("#e").focus():$("#sv").click()}}));
-// chips: lugares mais usados nos últimos meses
-const pintar=L=>{const el=$("#chips");if(!el)return;el.innerHTML=L.slice(0,6).map((x,i)=>`<button class="chip" data-chip="${i}">${esc(x.e)}</button>`).join("");el.onclick=ev=>{const b=ev.target.closest("[data-chip]");if(!b)return;const x=L[+b.dataset.chip];$("#e").value=x.e;if(x.k&&cats.find(c=>c.id==x.k))$("#k").value=x.k;if(x.c&&S.cart.find(c=>c.id==x.c))$("#c").value=x.c;el.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));res()}};
-let cache=[];try{cache=JSON.parse(lsGet("fin_chips_"+S.user.id))||[]}catch(_){}pintar(cache);
-q(sb.from("lancamentos").select("estabelecimento,categoria_id,cartao_id").gte("fatura",addM(h.slice(0,7),-2)+"-01").order("id")).then(d=>{const M={};d.forEach(x=>{const e=String(x.estabelecimento||"").trim();if(!e)return;const key=e.toLowerCase();M[key]=M[key]||{e,n:0};M[key].n++;M[key].k=x.categoria_id;M[key].c=x.cartao_id});const L=Object.values(M).sort((a,b)=>b.n-a.n);if(L.length){lsSet("fin_chips_"+S.user.id,JSON.stringify(L.slice(0,6)));if(S.tab==="lanc")pintar(L)}}).catch(()=>{});
-$("#sv").onclick=async e=>{const v=toNum($("#v").value);if(!(v>0))return toast("Valor inválido. Use, por exemplo, 21,99");e.target.disabled=true;const fat=$("#f").value||nextM(h.slice(0,7));
-const{error}=await sb.from("lancamentos").insert({data_compra:$("#d").value||h,horario:new Date().toTimeString().slice(0,5),comprador_id:$("#q").value,cartao_id:+$("#c").value,estabelecimento:$("#e").value.trim(),descricao:$("#ds").value,categoria_id:+$("#k").value,valor:v,observacao:$("#o").value,fatura:fat+"-01"});
-e.target.disabled=false;if(error)return toast("Erro: "+error.message);lsSet("fin_ult_"+S.user.id,JSON.stringify({k:+$("#k").value,c:+$("#c").value}));toast(`Compra de ${R(v)} salva na fatura de ${mesCurto(fat)}!`);vLanc()}}
+function vLanc(){const h=hoje();$("#app").innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Nova compra no cartão</h2><span class="badge b-sage">Rateio 50/50</span></div><div class="row"><div><label>Data da compra</label><input id="d" type="date" value="${h}"></div><div><label>Fatura destino</label><input id="f" type="month" value="${nextM(h.slice(0,7))}"></div></div><label>Valor (R$)</label><input id="v" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><label>Estabelecimento</label><input id="e" placeholder="Ex.: Supermercado, Farmácia..."><label>Descrição</label><input id="ds" placeholder="Opcional"><div class="row"><div><label>Quem comprou</label><select id="q">${opt(S.perf,S.user.id)}</select></div><div><label>Cartão</label><select id="c">${opt(S.cart)}</select></div></div><label>Categoria</label><select id="k">${opt(S.cat.filter(x=>x.tipo=="compra"))}</select><label>Observação</label><input id="o" placeholder="Alguma nota para conferência?"><button id="sv">Salvar compra</button></div>`;
+$("#d").onchange=e=>e.target.value&&($("#f").value=nextM(e.target.value.slice(0,7)));
+$("#sv").onclick=async()=>{const v=toNum($("#v").value);if(!(v>0))return toast("Valor inválido. Use, por exemplo, 21,99");const{error}=await sb.from("lancamentos").insert({data_compra:$("#d").value,horario:new Date().toTimeString().slice(0,5),comprador_id:$("#q").value,cartao_id:+$("#c").value,estabelecimento:$("#e").value,descricao:$("#ds").value,categoria_id:+$("#k").value,valor:v,observacao:$("#o").value,fatura:$("#f").value+"-01"});error?toast("Erro: "+error.message):(toast("Compra salva na fatura!"),vLanc())}}
 
 /* ----- Fatura ----- */
 async function vMes(){S.menu=null;$("#app").innerHTML='<div id="r"><div class="card"><p class="mut" style="margin:0;text-align:center">Carregando…</p></div></div>';load();
@@ -210,7 +199,7 @@ function render(){const d=S.fd,st=x=>x.conferencia||"Pendente",tot=d.reduce((a,x
  const dm=s=>String(s).split("-").reverse().slice(0,2).join("/");
  $("#r").innerHTML=`<section class="resumo"><div><small>Fatura de ${mesCurto(S.f)} · ${d.length} ${d.length==1?"compra":"compras"}</small><div class="big num">${R(tot)}</div><small>${R(tot/2)} para cada uma</small></div><div class="res-d">${conf?`<b class="ok">${conf} conferida${conf>1?"s":""}</b>`:""}${pend?`<span>${pend} pendente${pend>1?"s":""}</span>`:""}${divg?`<b class="neg">${divg} divergência${divg>1?"s":""}</b>`:""}${d.length&&!pend?`<span class="badge b-pago">✓ Fatura paga · tudo conferido</span>`:""}</div></section>
  ${d.length?`<div class="seg seg-f" role="group" aria-label="Filtro">${[["Todas",d.length],["Pendente",pend],["Divergência",divg]].map(([k,n])=>`<button data-flt="${k}" class="${F===k?"on":""}" aria-pressed="${F===k}">${k=="Pendente"?"Pendentes":k} ${n}</button>`).join("")}</div>`:""}
- ${Object.entries(G).map(([dt,L])=>`<h2 class="t">${esc(dm(dt))} · ${L.length} ${L.length==1?"compra":"compras"} · ${R(L.reduce((a,x)=>a+ +x.valor,0))}</h2><div class="lista">${L.map(x=>linha({id:x.id,acao:"conf",ck:st(x)=="Conferido"?"on sq":st(x)=="Divergência"?"div sq":"sq",tit:esc(x.estabelecimento||x.descricao||"Compra"),sub:[esc(nm(x.comprador_id)),esc(cardNm(x.cartao_id)),esc(cn(x.categoria_id))].filter(Boolean).join(" · ")+(st(x)=="Divergência"?' · <span class="neg">divergência</span>':"")+(x.observacao?" · obs.: "+esc(x.observacao):""),val:R(x.valor)})+menuMais(x.id,[["edit","Editar valor"],[st(x)=="Divergência"?"semdiv":"div",st(x)=="Divergência"?"Tirar divergência":"Marcar divergência"],["del","Apagar compra","neg"]])).join("")}</div>`).join("")||`<div class="card"><p class="mut" style="margin:0">${d.length?"Nenhuma compra neste filtro.":`Nenhuma compra na fatura de ${mesCurto(S.f)}. Compras lançadas hoje vão para a fatura de ${mesCurto(nextM(hoje().slice(0,7)))}.`}</p></div>`}
+ ${pend?`<p class="mut dica">☐ = ainda não conferida · <b class="ok">✓</b> = conferida. Toque na compra para conferir; no ⋯ você marca divergência, edita ou apaga.</p>`:""}${Object.entries(G).map(([dt,L])=>`<h2 class="t">${esc(dm(dt))} · ${L.length} ${L.length==1?"compra":"compras"} · ${R(L.reduce((a,x)=>a+ +x.valor,0))}</h2><div class="lista">${L.map(x=>linha({id:x.id,acao:"conf",ck:st(x)=="Conferido"?"on sq":st(x)=="Divergência"?"div sq":"sq",tit:esc(x.estabelecimento||x.descricao||"Compra"),sub:[esc(nm(x.comprador_id)),esc(cardNm(x.cartao_id)),esc(cn(x.categoria_id))].filter(Boolean).join(" · ")+(st(x)=="Divergência"?' · <span class="neg">divergência</span>':"")+(x.observacao?" · obs.: "+esc(x.observacao):""),val:R(x.valor)})+menuMais(x.id,[["edit","Editar valor"],[st(x)=="Divergência"?"semdiv":"div",st(x)=="Divergência"?"Tirar divergência":"Marcar divergência"],["del","Apagar compra","neg"]])).join("")}</div>`).join("")||`<div class="card"><p class="mut" style="margin:0">${d.length?"Nenhuma compra neste filtro.":`Nenhuma compra na fatura de ${mesCurto(S.f)}. Compras lançadas hoje vão para a fatura de ${mesCurto(nextM(hoje().slice(0,7)))}.`}</p></div>`}
  ${d.length?`<details class="card" style="margin-top:14px"><summary>Ver análise: quem comprou e categorias</summary>${Object.entries(byP).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="cat-row"><div class="cat-top"><span>${esc(k)}</span><b class="num">${R(v)} <span class="mut">(${tot?Math.round(v/tot*100):0}%)</span></b></div></div>`).join("")}<h2 class="t">Categorias</h2>${cE.map(([k,v])=>`<div class="cat-row"><div class="cat-top"><span>${esc(k)}</span><span class="num"><b>${R(v)}</b> <span class="mut">(${tot>0?Math.round(v/tot*100):0}%)</span></span></div><div class="cat-bar"><div class="cat-fill" style="width:${Math.max(4,Math.round(v/mx*100))}%"></div></div></div>`).join("")}</details>`:""}
  ${pend?`<div class="fab"><button id="fpaga" class="fab-w">Fatura paga · conferir ${pend==1?"a pendente":"as "+pend+" pendentes"}</button></div>`:""}`}
 async function salvar(ids,valor){S.fd.forEach(x=>{if(ids.includes(x.id))x.conferencia=valor});S.menu=null;render();const{error}=await sb.from("lancamentos").update({conferencia:valor}).in("id",ids);if(error){toast("Erro: "+error.message);load()}}
@@ -354,9 +343,9 @@ const diaUtilN=(y,m,n)=>{let c=0;for(let d=1;d<=31;d++){const x=new Date(y,m-1,d
 const dataPag=(y,m,dia,util)=>util?diaUtilN(y,m,dia):new Date(y,m-1,Math.min(dia,new Date(y,m,0).getDate()));
 function proxPag(dia,util){const h=new Date();h.setHours(0,0,0,0);let y=h.getFullYear(),m=h.getMonth()+1,d=dataPag(y,m,dia,util);if(d<h){m++;if(m>12){m=1;y++}d=dataPag(y,m,dia,util)}return{d,dias:Math.round((d-h)/864e5)}}
 async function vPes(){S.ultChave=null;S.pm=S.mes||hoje().slice(0,7);S.pTab=S.pTab||"mes";S.jaq=/jaqueline/i.test(nm(S.user.id)+(S.user.email||""));
-$("#app").innerHTML=`<div class="seg" role="tablist"><button role="tab" aria-selected="${S.pTab=="mes"}" data-pt="mes" class="${S.pTab=="mes"?"on":""}">Meu mês</button><button role="tab" aria-selected="${S.pTab=="guard"}" data-pt="guard" class="${S.pTab=="guard"?"on":""}">Guardado</button><button role="tab" aria-selected="${S.pTab=="vt"}" data-pt="vt" class="${S.pTab=="vt"?"on":""}">VT + Alim.</button></div><div id="pv"></div>`;
+$("#app").innerHTML=`<div class="seg" role="tablist"><button role="tab" aria-selected="${S.pTab=="mes"}" data-pt="mes" class="${S.pTab=="mes"?"on":""}">Meu mês</button><button role="tab" aria-selected="${S.pTab=="guard"}" data-pt="guard" class="${S.pTab=="guard"?"on":""}">Guardado</button>${S.jaq?"":`<button role="tab" aria-selected="${S.pTab=="vt"}" data-pt="vt" class="${S.pTab=="vt"?"on":""}">VT + Alim.</button>`}</div><div id="pv"></div>`;if(S.jaq)$(".seg").style.gridTemplateColumns="1fr 1fr";
 $(".seg").onclick=e=>{const b=e.target.closest("[data-pt]");if(b&&b.dataset.pt!==S.pTab){S.pTab=b.dataset.pt;vPes()}};
-S.pTab=="mes"?vPesMes():S.pTab=="vt"?vVT():vGuard()}
+if(S.jaq&&S.pTab=="vt")S.pTab="mes";S.pTab=="mes"?vPesMes():S.pTab=="vt"?vVT():vGuard()}
 function irGuardar(v){S.guardPre=v;S.pTab="guard";vPes();scrollTo(0,0)}
 
 /* ===== Aba Pessoal: VT + Alimentação ===== */
