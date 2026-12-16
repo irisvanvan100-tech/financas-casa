@@ -128,6 +128,8 @@ body.lateral{padding-left:calc(76px + env(safe-area-inset-left));padding-bottom:
 .hj-aviso{border:1px dashed var(--bad)}.hero-t svg{vertical-align:-1px}
 .hj-cta{width:100%;display:flex;align-items:center;gap:12px;text-align:left;color:var(--fg);background:var(--card);font-weight:500;margin-top:0}.hj-cta .lnk{pointer-events:none}
 .hj-conq{display:flex;align-items:center;gap:14px}.hj-seq{min-width:52px;height:52px;border-radius:50%;background:var(--snd);color:#4A3420;display:flex;align-items:center;justify-content:center;font:700 1.5rem "Fraunces",Georgia,serif}.hj-conq.off .hj-seq{background:var(--bg-deep);color:var(--mut)}
+.hj-av{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.hj-av>div{flex:1 1 220px}.hj-av p{margin:4px 0 0;font-size:.86rem}.hj-av>button{margin:0;flex:0 0 auto}
+.hj-avl{text-align:center;font-size:.82rem;margin:16px 0 0}.hj-avl button{all:unset;cursor:pointer;color:var(--pri-dk);font-weight:700;text-decoration:underline}
 .hj-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hj-acoes button{margin:0}
 .festa{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}.festa i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cai 1.6s ease-in forwards}
 @keyframes cai{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
@@ -193,8 +195,30 @@ $("#hdr").innerHTML=`<div class="mbar"><button class="mb-arr" data-mes="-1" aria
 function nav(){S.mes=S.mes||hoje().slice(0,7);document.body.classList.add("lateral");const h=$("#hdr");h.hidden=false;barra();
 h.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="out"){sair();return}if(b.dataset.mes!=null){S.mes=b.dataset.mes==="0"?hoje().slice(0,7):addM(S.mes,+b.dataset.mes);barra();go(S.tab||"lanc")}};
 const n=$("#nav");n.hidden=false;n.innerHTML=Object.entries(TABS).map(([k,[t]])=>`<button data-k="${k}">${ICONS[k]}<span>${t}</span></button>`).join("")+`<button class="nav-out" data-out aria-label="Sair do app">${ICONS.out}<span>Sair</span></button>`;
-n.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.out!=null){sair();return}if(b.dataset.k)go(b.dataset.k)}}
-function sair(){desfazer("Saindo do app…",null,()=>{limparCache();sb.auth.signOut().then(login)})}
+n.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.out!=null){sair();return}if(b.dataset.k)go(b.dataset.k)};
+ if(pushOk()&&Notification.permission==="granted")minhaInscricao().then(x=>x&&salvarInscricao(x)).catch(()=>{})}
+function sair(){desfazer("Saindo do app…",null,async()=>{try{const x=await minhaInscricao();if(x)await sb.from("push_inscricoes").delete().eq("endpoint",x.endpoint)}catch(_){}limparCache();sb.auth.signOut().then(login)})}
+/* Avisos no celular (Web Push). A função "avisos" do Supabase manda; o sw.js mostra. */
+const VAPID="BL5X-3B4hMuTO68mRWjTZO7LMYQEi3P9nsgWWB1RjMSGgOCcZjeBNpR3dd4yGvxTIadX1vSMipL9mG82S_8HLgU";
+const pushOk=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const instalado=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const b64u=t=>{const r=atob((t+"=".repeat((4-t.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function minhaInscricao(){if(!pushOk())return null;const r=await navigator.serviceWorker.getRegistration();return r?r.pushManager.getSubscription():null}
+function salvarInscricao(x){const j=x.toJSON();return sb.from("push_inscricoes").upsert({endpoint:j.endpoint,user_id:S.user.id,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:navigator.userAgent.slice(0,150)},{onConflict:"endpoint"})}
+async function avisosCaixa(){const el=$("#hjAviso");if(!el)return;
+ if(!pushOk()){el.innerHTML=ehIOS()&&!instalado()?`<div class="card hj-av"><div><b>🔔 Avisos no iPhone</b><p class="mut">Para receber avisos, adicione o app à Tela de Início: toque em Compartilhar → "Adicionar à Tela de Início" e abra o app por lá.</p></div></div>`:"";return}
+ if(Notification.permission==="denied"){el.innerHTML=`<p class="mut hj-avl">🔕 Avisos bloqueados neste aparelho. Para ligar, libere as notificações do app nas configurações do celular.</p>`;return}
+ let x=null;try{x=Notification.permission==="granted"?await minhaInscricao():null}catch(_){}
+ el.innerHTML=x?`<p class="mut hj-avl">🔔 Avisos ligados neste aparelho · <button type="button" data-av="teste">testar</button> · <button type="button" data-av="off">desligar</button></p>`
+  :`<div class="card hj-av"><div><b>🔔 Receber avisos no celular</b><p class="mut">Quando alguém da casa lançar uma compra, pagar uma conta ou criar uma prioridade. E um lembrete às 19h se tiver algo pendente.</p></div><button type="button" data-av="on">Ativar avisos</button></div>`}
+async function avisoAcao(a,b){b.disabled=true;try{
+ if(a==="on"){const p=await Notification.requestPermission();if(p!=="granted"){toast("Sem permissão para avisos");return}
+  const reg=await navigator.serviceWorker.ready;let x=await reg.pushManager.getSubscription();if(!x)x=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  const{error}=await salvarInscricao(x);if(error){await x.unsubscribe().catch(()=>{});throw error}reg.showNotification("Avisos ligados ✓",{body:"É assim que os avisos da casa vão aparecer.",icon:"icon-192.png",tag:"teste"});toast("Avisos ligados!")}
+ else if(a==="teste"){const{data,error}=await sb.functions.invoke("avisos",{body:{tipo:"teste"}});if(error)throw error;toast(data&&data.enviados?"Aviso de teste enviado":"Nada enviado. Toque em desligar e ative de novo")}
+ else if(a==="off"){const x=await minhaInscricao();if(x){await sb.from("push_inscricoes").delete().eq("endpoint",x.endpoint);await x.unsubscribe()}toast("Avisos desligados neste aparelho")}
+}catch(e){toast("Não deu certo: "+(e&&e.message||e))}finally{avisosCaixa()}}
 function go(k){clearTimeout(S.icT);S.icT=setTimeout(atualizarIcone,800);S.tab=k;S.guardPre="";S.ultChave=null;S.f=S.cm=S.pm=S.vm=S.mes;$("#app").onclick=null;$("#app").onchange=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));scrollTo(0,0);TABS[k][1]()}
 // linha tocável: botão principal + botão ⋯
 const linha=({id,acao,ck,tit,sub,val,mais=true,extra=""})=>{const c=String(ck).split(" ");return `<div class="it${c.includes("on")?" pago":""}"><button class="it-m" data-acao="${acao}" data-id="${id}"><span class="ck ${ck}">${c.includes("on")?CK:c.includes("div")?"!":c.includes("auto")?"↻":""}</span><span class="it-t"><b>${tit}</b>${sub?`<small>${sub}</small>`:""}${extra}</span><span class="it-v num">${val}</span></button>${mais?`<button class="more" data-mais="${id}" aria-label="Mais opções">⋯</button>`:""}</div>`};
@@ -471,9 +495,9 @@ function render({dc,fat,sem,perf,ps,vs,hd,hf}){const mine=x=>x.divisao?(x.divisa
  ${votar.length?`<button class="card hj-cta" data-ir="prio"><span>${svgI("star",20,"var(--pri-dk)")}</span><span style="flex:1"><b>${votar.length} ${votar.length==1?"prioridade esperando":"prioridades esperando"} seu voto</b><br><span class="mut">${esc(votar[0].titulo)}${votar.length>1?" e mais "+(votar.length-1):""}</span></span><span class="lnk">Votar ›</span></button>`:aprov.length?`<button class="card hj-cta" data-ir="prio"><span>${svgI("check",20,"var(--ok)")}</span><span style="flex:1"><b>${aprov.length} ${aprov.length==1?"prioridade aprovada":"prioridades aprovadas"}</b><br><span class="mut">${esc(aprov[0].titulo)}</span></span><span class="lnk">Ver ›</span></button>`:""}
  <section class="card hj-sem"><div class="sec"><h2 class="t" style="margin:0">${domingo?"Resumo da semana":"Últimos 7 dias"}</h2><span class="mut">${s7.length} ${s7.length==1?"compra":"compras"}</span></div><div class="big num" style="font-size:1.6rem">${R(t7)}</div><div class="mut">${t14?(t7<=t14?`<span class="ok">↓ ${R(t14-t7)} a menos</span>`:`<span class="neg">↑ ${R(t7-t14)} a mais</span>`)+" que na semana anterior":"sem compras na semana anterior"}${maior?` · maior: ${esc(maior.estabelecimento||"compra")} ${R(maior.valor)}`:""}</div></section>
  ${seq?`<section class="card hj-conq"><span class="hj-seq">${seq}</span><div><b>${seq==1?"mês":"meses"} seguidos com a casa em dia</b><br><span class="mut">Todas as contas pagas e a fatura conferida. Conquista de vocês duas!</span></div></section>`:`<section class="card hj-conq off"><span class="hj-seq">0</span><div><b>Comecem uma sequência</b><br><span class="mut">Feche ${mesCurto(k)} com tudo pago e a fatura conferida.</span></div></section>`}
- <div class="hj-acoes"><button data-ir="lanc">+ Lançar compra</button><button class="g" data-ir="casa">Ver a casa</button></div>`;
- atualizarIcone()}
-$("#app").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.ir)return go(d.ir);
+ <div class="hj-acoes"><button data-ir="lanc">+ Lançar compra</button><button class="g" data-ir="casa">Ver a casa</button></div><div id="hjAviso"></div>`;
+ atualizarIcone();avisosCaixa()}
+$("#app").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.ir)return go(d.ir);if(d.av)return avisoAcao(d.av,b);
  if(d.acao==="pagar"){const id=d.id,x=S.hj&&S.hj.dc.find(y=>y.id==id);if(!x)return;x.situacao="Pago";const ainda=S.hj.dc.some(y=>y.situacao!=="Pago");render(S.hj);
   const{error}=await sb.from("despesas_casa").update({situacao:"Pago"}).eq("id",id);if(error){x.situacao="A pagar";render(S.hj);return toast("Erro: "+error.message)}
   if(!ainda){festa();toast("Casa em dia! 🎉 Todas as contas pagas.")}else toast("Marcado como pago!");load()}}}
