@@ -74,7 +74,7 @@ nav button{position:relative}.nb{position:absolute;top:2px;right:calc(50% - 20px
 .pr-tag{display:inline-block;border-radius:6px;padding:1px 6px;font-size:.66rem;font-weight:700;color:#fff;vertical-align:1px}.pr-tag.u3{background:var(--bad)}.pr-tag.u2{background:var(--snd-dk)}.pr-tag.u1{background:var(--pri-dk)}.pr-mini{margin-top:4px!important;font-size:.7rem!important;padding:2px 8px!important}
 header#hdr{position:sticky;top:0;z-index:6;max-width:none;background:rgba(244,240,232,.96);backdrop-filter:blur(8px);padding:calc(4px + env(safe-area-inset-top)) 10px 4px;border-bottom:1px solid var(--bd)}
 .mbar{display:flex;align-items:center;gap:2px;max-width:660px;margin:auto}.mb-arr{width:44px;height:44px;margin:0;padding:0;background:none;color:var(--fg);font-size:1.7rem;line-height:1;box-shadow:none;border-radius:12px}
-.mb-c{flex:1;text-align:center;line-height:1.25}.mb-c b{font-family:"Fraunces",Georgia,serif;font-size:1.2rem;display:block}.mb-c small{color:var(--mut);font-size:.78rem}
+.mb-c{flex:1;text-align:center;line-height:1.25}.mb-c b{font-family:"Fraunces",Georgia,serif;font-size:clamp(1rem,4.6vw,1.2rem);display:block;white-space:nowrap}.mb-c small{color:var(--mut);font-size:.78rem}
 .mb-hoje{width:auto;margin:0;padding:2px 8px;background:none;box-shadow:none;color:var(--ok);font-size:.78rem;font-weight:700;text-decoration:underline}
 .mb-out{width:44px;height:44px;margin:0;padding:10px;background:none;box-shadow:none;color:var(--mut)}.mb-out svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 .fab{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:7;padding:0 14px 8px;max-width:660px;margin:auto;display:flex;justify-content:flex-end;pointer-events:none}
@@ -107,6 +107,20 @@ details.lista-d{padding:0}details.lista-d>summary{padding:14px 16px;font-family:
 .hero-b{background:#fff;color:var(--pri-dk);margin-top:14px;box-shadow:none}.hero-t{font:700 1.3rem "Fraunces",Georgia,serif;margin-top:4px}.hero p{margin:6px 0 0;opacity:.92}
 .e-neg{background:linear-gradient(150deg,#8E3B26,#6E2E1E)}.e-sem{background:linear-gradient(150deg,#7A5A3A,#5C4329)}
 .pp{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:.76rem;color:var(--mut)}.pp-b{flex:0 0 70px;height:6px;border-radius:999px;background:var(--bg-deep);overflow:hidden}.pp-b i{display:block;height:100%;background:var(--pri)}
+
+/* Barra de abas na lateral esquerda */
+body.lateral{padding-left:calc(76px + env(safe-area-inset-left));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+nav{top:0;bottom:0;left:0;right:auto;width:calc(76px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--bd);padding:calc(12px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));box-shadow:2px 0 14px rgba(35,41,31,.06);overflow-y:auto}
+nav button{width:100%;flex:0 0 auto;padding:10px 0;font-size:.62rem;line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:-.01em}
+nav button svg{width:22px;height:22px}
+body.lateral .fab{left:calc(76px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
+@media (min-width:900px){
+ body.lateral{padding-left:200px}
+ nav{width:200px;padding:20px 12px}
+ nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:.92rem;text-align:left}
+ body.lateral .fab{left:200px}
+ .nb{right:auto;left:30px}
+}
 </style></head><body>
 <div id="msg" role="status"></div><button id="upd" hidden onclick="location.reload()">Nova versão do app · <b>Atualizar</b></button><header id="hdr" hidden></header><main id="app"></main><nav id="nav" hidden></nav>
 <script src="supabase-2.45.4.js"></script>
@@ -132,7 +146,7 @@ let novo;try{novo=await buscar()}catch(e){if(salvo)return;throw e}
 const js=JSON.stringify(novo);try{localStorage.setItem(k,js)}catch(_){}
 if(S.ultChave===k&&(mesma||js!==salvo))manter(()=>mostrar(novo,false))}
 const ICONS={prio:'<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',lanc:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',mes:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>',casa:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',pes:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>',out:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'};
-function login(){$("#nav").hidden=true;$("#hdr").hidden=true;$("#app").innerHTML=`<div class="login-wrap"><div class="card"><div class="login-logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><div class="eyebrow" style="color:var(--pri-dk)">Gestão Familiar</div><h2>Finanças da Casa</h2><p class="mut" style="margin:0 0 8px">Controle compartilhado de compras, despesas fixas e planejamento pessoal.</p><label>E-mail</label><input id="em" type="email" autocomplete="username" placeholder="seu@email.com"><label>Senha</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><button id="go">Entrar no painel</button></div></div>`;
+function login(){document.body.classList.remove("lateral");$("#nav").hidden=true;$("#hdr").hidden=true;$("#app").innerHTML=`<div class="login-wrap"><div class="card"><div class="login-logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><div class="eyebrow" style="color:var(--pri-dk)">Gestão Familiar</div><h2>Finanças da Casa</h2><p class="mut" style="margin:0 0 8px">Controle compartilhado de compras, despesas fixas e planejamento pessoal.</p><label>E-mail</label><input id="em" type="email" autocomplete="username" placeholder="seu@email.com"><label>Senha</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><button id="go">Entrar no painel</button></div></div>`;
 $("#go").onclick=async()=>{const{data,error}=await sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});error?toast("E-mail ou senha incorretos"):start(data.user)}}
 async function start(u){S.user=u;const k="fin_base_"+u.id;let cache=null;try{cache=JSON.parse(localStorage.getItem(k))}catch(_){}
 const base=Promise.all(["profiles","cartoes","categorias"].map(n=>q(sb.from(n).select("*").order("id")))).then(r=>{if(r[0].length&&r[2].length){try{localStorage.setItem(k,JSON.stringify(r))}catch(_){}}return r});
@@ -146,7 +160,7 @@ const CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="cu
 const dataNoMes=k=>k===hoje().slice(0,7)?hoje():k+"-01";
 function barra(){const raw=(nm(S.user.id)=="-"?(S.user.email||"").split("@")[0]:nm(S.user.id)).trim(),u=raw?raw[0].toUpperCase()+raw.slice(1):"",atual=S.mes===hoje().slice(0,7);
 $("#hdr").innerHTML=`<div class="mbar"><button class="mb-arr" data-mes="-1" aria-label="Mês anterior">‹</button><div class="mb-c"><b>${mesLongo(S.mes)}</b>${atual?`<small>Olá, ${esc(u)}</small>`:`<button class="mb-hoje" data-mes="0">voltar para ${mesCurto(hoje().slice(0,7))}</button>`}</div><button class="mb-arr" data-mes="1" aria-label="Próximo mês">›</button><button class="mb-out" id="out" aria-label="Sair do app">${ICONS.out}</button></div>`}
-function nav(){S.mes=S.mes||hoje().slice(0,7);const h=$("#hdr");h.hidden=false;barra();
+function nav(){S.mes=S.mes||hoje().slice(0,7);document.body.classList.add("lateral");const h=$("#hdr");h.hidden=false;barra();
 h.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="out"){if(confirm("Sair do app neste aparelho?")){limparCache();sb.auth.signOut().then(login)}return}if(b.dataset.mes!=null){S.mes=b.dataset.mes==="0"?hoje().slice(0,7):addM(S.mes,+b.dataset.mes);barra();go(S.tab||"lanc")}};
 const n=$("#nav");n.hidden=false;n.innerHTML=Object.entries(TABS).map(([k,[t]])=>`<button data-k="${k}">${ICONS[k]}<span>${t}</span></button>`).join("");
 n.onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.k)go(b.dataset.k)}}
