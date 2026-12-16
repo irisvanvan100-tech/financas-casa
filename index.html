@@ -103,12 +103,16 @@ details.lista-d{padding:0}details.lista-d>summary{padding:14px 16px;font-family:
 .e-neg{background:linear-gradient(150deg,#8E3B26,#6E2E1E)}.e-sem{background:linear-gradient(150deg,#7A5A3A,#5C4329)}
 .pp{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:.76rem;color:var(--mut)}.pp-b{flex:0 0 70px;height:6px;border-radius:999px;background:var(--bg-deep);overflow:hidden}.pp-b i{display:block;height:100%;background:var(--pri)}
 
-/* Barra de abas na lateral esquerda */
+/* Telefone: abas embaixo, as 6 cabem na largura */
+@media (max-width:699px){nav{padding-left:2px;padding-right:2px}nav button{flex:1 1 0;min-width:0;padding:8px 1px;font-size:.66rem;letter-spacing:-.01em;white-space:nowrap}}
+/* Tablet e computador: abas na lateral esquerda */
+@media (min-width:700px){
 body.lateral{padding-left:calc(76px + env(safe-area-inset-left));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-nav{top:0;bottom:0;left:0;right:auto;width:calc(76px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--bd);padding:calc(12px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));box-shadow:2px 0 14px rgba(35,41,31,.06);overflow-y:auto}
-nav button{width:100%;flex:0 0 auto;padding:10px 0;font-size:.62rem;line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:-.01em}
-nav button svg{width:22px;height:22px}
-body.lateral .fab{left:calc(76px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
+ nav{top:0;bottom:0;left:0;right:auto;width:calc(76px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--bd);padding:calc(12px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));box-shadow:2px 0 14px rgba(35,41,31,.06);overflow-y:auto}
+ nav button{width:100%;flex:0 0 auto;padding:10px 0;font-size:.62rem;line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:-.01em}
+ nav button svg{width:22px;height:22px}
+ body.lateral .fab{left:calc(76px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
+}
 @media (min-width:900px){
  body.lateral{padding-left:200px}
  nav{width:200px;padding:20px 12px}
