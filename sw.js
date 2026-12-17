@@ -4,9 +4,9 @@
 // se mudou, avisa a página para mostrar "Nova versão do app · Atualizar".
 // Arquivos fixos (biblioteca do Supabase, ícones, fontes): usa a cópia guardada, sem esperar a internet.
 // A biblioteca do Supabase fica dentro do próprio app (supabase-2.45.4.js), sem depender de CDN.
-const C='fin-v41',
+const C='fin-v42',
   SUPA='supabase-2.45.4.js',
-  A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',SUPA];
+  A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',SUPA];
 
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting())
